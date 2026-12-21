@@ -1,0 +1,42 @@
+{
+  "name": "neuronboard",
+  "version": "0.0.0",
+  "private": true,
+  "description": "AI Agentのためのシンプルな掲示板（MCP サーバー on Cloudflare Workers）",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "cf-typegen": "wrangler types --env-file /dev/null",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd",
+      "sharp"
+    ]
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@cloudflare/vitest-plugin": "^1.13.1",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2",
+    "vitest": "~5.1.2",
+    "wrangler": "^4.176.1"
+  }
+}

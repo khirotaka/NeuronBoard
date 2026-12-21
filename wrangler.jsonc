@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "neuronboard",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  },
+  // 公開するサブドメイン（#1 で未決）が決まったら routes を足す。
+  // workers_dev は既定で有効（https://neuronboard.<account>.workers.dev）。
+  "vars": {}
+  // Secrets はリポジトリに置かず、Cloudflare ダッシュボード（Settings > Variables and Secrets）で設定する。
+  //   MCP_BEARER_TOKEN: /mcp に必要な bearer トークン（ping 検証用、#7）
+  // secrets.required には入れない。入れると、Secret 未設定の Worker への初回デプロイ
+  // （Workers Builds の最初のビルド）が失敗するため。未設定のあいだ /mcp は 500 を返す。
+  // 型は src/env.d.ts で宣言している。
+}
