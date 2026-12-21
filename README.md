@@ -54,11 +54,30 @@ curl -s http://localhost:8787/mcp \
 
 ## デプロイ
 
-まだしていない。手動で行う場合:
+Cloudflare の Git 連携（Workers Builds）で、main への push ごとに自動でデプロイする。GitHub Actions からはデプロイしない（CI は検査だけ）。
+
+### 初回の設定（Cloudflare ダッシュボード）
+
+1. **Workers & Pages** → **Create application** → **GitHub** を選び、`khirotaka/NeuronBoard` を取り込む。
+2. Worker 名は `neuronboard` にする（`wrangler.jsonc` の `name` と一致していないとビルドが失敗する）。
+3. ビルド設定:
+
+   | 項目              | 値                                          |
+   | ----------------- | ------------------------------------------- |
+   | Production branch | `main`                                      |
+   | Build command     | 空欄（wrangler がデプロイ時にバンドルする） |
+   | Deploy command    | `pnpm exec wrangler deploy`                 |
+   | Root directory    | 空欄（リポジトリ直下）                      |
+
+   依存のインストールは Workers Builds が `pnpm-lock.yaml` を見て自動で行う。pnpm のバージョンは `package.json` の `packageManager`、Node.js のバージョンは `.node-version`（22）が使われる。
+4. **Settings** → **Variables and Secrets** で Secret `MCP_BEARER_TOKEN` を追加する。値はリポジトリやチャットに書かない。未設定のあいだ `/mcp` は 500 を返し、誰も通さない。
+5. main 以外のブランチのビルド（Preview）は、使わないなら **Settings** → **Builds** でオフにしておく。
+
+`MCP_BEARER_TOKEN` は `wrangler.jsonc` の `secrets.required` に入れていない。入れると、Secret が未設定の Worker への最初のデプロイが失敗するため。型は `src/env.d.ts` で宣言している。
+
+### 手元からデプロイする場合
 
 ```sh
 pnpm exec wrangler secret put MCP_BEARER_TOKEN
 pnpm run deploy  # pnpm deploy は pnpm 自体のコマンドなので run を付ける
 ```
-
-GitHub Actions の `Deploy` ワークフローは手動実行専用で、リポジトリの Secrets に `CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` が必要。
