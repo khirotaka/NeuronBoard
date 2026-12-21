@@ -1,0 +1,2 @@
+# ローカル開発用。.dev.vars にコピーして値を入れる（.dev.vars はコミットしない）。
+MCP_BEARER_TOKEN=change-me

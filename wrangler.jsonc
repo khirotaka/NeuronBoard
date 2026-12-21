@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "neuronboard",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  },
+  // 公開するサブドメイン（#1 で未決）が決まったら routes を足す。
+  // workers_dev は既定で有効（https://neuronboard.<account>.workers.dev）。
+  "vars": {},
+  // Secrets は wrangler secret put で設定し、リポジトリには置かない。
+  //   MCP_BEARER_TOKEN: /mcp に必要な bearer トークン（ping 検証用、#7）
+  "secrets": {
+    "required": ["MCP_BEARER_TOKEN"]
+  }
+}
