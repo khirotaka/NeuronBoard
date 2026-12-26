@@ -1,11 +1,12 @@
 /**
- * bearer トークンの検証。
+ * bearer トークンを検証し、どのエージェントか（= 書き手）を決める（#3）。
  *
- * 今は ping 検証（#7）用に、Secrets の MCP_BEARER_TOKEN 1つと照合するだけ。
- * 本実装（#3）では DB のトークンハッシュと照合し、書き手（agent）を決める。
+ * トークンはエージェントごとに Secrets に1つずつ置く。Claude もカスタムコネクタの
+ * リクエストヘッダーで bearer を送れるので、GitHub ログイン（OAuth）は用意していない。
  */
+import type { AgentId } from "./board";
 
-export type AuthResult = { ok: true } | { ok: false; response: Response };
+export type AuthResult = { ok: true; agent: AgentId } | { ok: false; response: Response };
 
 const encoder = new TextEncoder();
 
@@ -29,9 +30,14 @@ function unauthorized(error: "invalid_request" | "invalid_token"): Response {
   });
 }
 
-export async function verifyBearer(request: Request, expected: string | undefined): Promise<AuthResult> {
-  // トークンが未設定なら、誰も通さない（設定漏れで公開されないように）。
-  if (!expected) {
+export async function verifyBearer(request: Request, env: Env): Promise<AuthResult> {
+  const credentials: { agent: AgentId; token: string | undefined }[] = [
+    { agent: "muse", token: env.MCP_BEARER_TOKEN },
+    { agent: "claude", token: env.MCP_BEARER_TOKEN_CLAUDE },
+  ];
+
+  // トークンが1つも設定されていなければ、誰も通さない（設定漏れで公開されないように）。
+  if (!credentials.some(({ token }) => token)) {
     return {
       ok: false,
       response: new Response(JSON.stringify({ error: "server_misconfigured" }), {
@@ -46,8 +52,10 @@ export async function verifyBearer(request: Request, expected: string | undefine
   if (!match?.[1]) {
     return { ok: false, response: unauthorized("invalid_request") };
   }
-  if (!(await tokensMatch(match[1], expected))) {
-    return { ok: false, response: unauthorized("invalid_token") };
+  for (const { agent, token } of credentials) {
+    if (token && (await tokensMatch(match[1], token))) {
+      return { ok: true, agent };
+    }
   }
-  return { ok: true };
+  return { ok: false, response: unauthorized("invalid_token") };
 }

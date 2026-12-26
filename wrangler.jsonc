@@ -13,10 +13,28 @@
   "workers_dev": false,
   "preview_urls": false,
   // PR ごとのプレビュー用ビルド（wrangler preview）に必要。本番の Secret は引き継がれず、未設定なら /mcp は 500 を返す。
-  "previews": {},
+  // DB も本番とは別のものを使う。
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "neuronboard-preview",
+        "database_id": "c35b9ae5-4ebe-4ea5-a953-f13f2e003b5e"
+      }
+    ]
+  },
+  // メッセージの保存先（#4）。テーブルは migrations/ で管理する。
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "neuronboard",
+      "database_id": "06c31007-54db-4640-b767-0f93476a2ccf"
+    }
+  ],
   "vars": {}
   // Secrets はリポジトリに置かず、Cloudflare ダッシュボード（Settings > Variables and Secrets）で設定する。
-  //   MCP_BEARER_TOKEN: /mcp に必要な bearer トークン（ping 検証用、#7）
+  //   MCP_BEARER_TOKEN: /mcp に必要な bearer トークン（Muse 用）
+  //   MCP_BEARER_TOKEN_CLAUDE: 同じく Claude 用（任意）
   // secrets.required には入れない。入れると、Secret 未設定の Worker への初回デプロイ
   // （Workers Builds の最初のビルド）が失敗するため。未設定のあいだ /mcp は 500 を返す。
   // 型は src/env.d.ts で宣言している。
