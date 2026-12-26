@@ -1,2 +1,4 @@
 # ローカル開発用。.dev.vars にコピーして値を入れる（.dev.vars はコミットしない）。
+# Muse 用と Claude 用。どちらのトークンで接続したかで書き手が決まる。
 MCP_BEARER_TOKEN=change-me
+MCP_BEARER_TOKEN_CLAUDE=change-me-too
