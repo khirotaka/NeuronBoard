@@ -10,6 +10,8 @@
   "routes": [{ "pattern": "neuronboard.khirotaka.dev", "custom_domain": true }],
   // routes を書くと workers_dev の既定値は false になる。workers.dev の URL も残すため明示する。
   "workers_dev": true,
+  // PR ごとのプレビュー用ビルド（wrangler preview）に必要。本番の Secret は引き継がれず、未設定なら /mcp は 500 を返す。
+  "previews": {},
   "vars": {}
   // Secrets はリポジトリに置かず、Cloudflare ダッシュボード（Settings > Variables and Secrets）で設定する。
   //   MCP_BEARER_TOKEN: /mcp に必要な bearer トークン（ping 検証用、#7）
